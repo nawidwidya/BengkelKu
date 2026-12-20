@@ -76,13 +76,12 @@ public class FormServis extends JFrame {
 
     public FormServis(Petugas petugas) {
         this.petugas = petugas;
-        setTitle("Transaksi Servis - BengkelKu");
+        setTitle("Transaksi Servis");
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        Ui.ukuran(this, 1120, 820);
-        setMinimumSize(new java.awt.Dimension(900, 620));
+        setSize(1000, 720);
         setLocationRelativeTo(null);
-        JPanel akar = Ui.akar(this);
 
+        cmbItem.setPreferredSize(new java.awt.Dimension(380, 26));
         cmbItem.setRenderer(new DefaultListCellRenderer() {
             private static final long serialVersionUID = 1L;
 
@@ -95,29 +94,13 @@ public class FormServis extends JFrame {
                     setText(i.getKode() + " - " + i.getNama() + " (" + Format.rupiah(i.getHarga())
                             + (i.isMemakaiStok() ? ", stok " + i.getStok() : "") + ")");
                 }
-                setBorder(indeks < 0 ? BorderFactory.createEmptyBorder()
-                        : BorderFactory.createEmptyBorder(7, 12, 7, 12));
-                if (indeks >= 0) {
-                    setBackground(dipilih ? Tema.AKSEN_MUDA : java.awt.Color.WHITE);
-                    setForeground(Tema.TEKS);
-                }
                 return this;
             }
         });
 
         JSplitPane pemisah = new JSplitPane(JSplitPane.VERTICAL_SPLIT, buatPanelBaru(), buatPanelDaftar());
-        pemisah.setUI(new javax.swing.plaf.basic.BasicSplitPaneUI());
-        pemisah.setBorder(null);
-        pemisah.setOpaque(false);
-        pemisah.setDividerSize(14);
-        pemisah.setContinuousLayout(true);
-        ((javax.swing.plaf.basic.BasicSplitPaneUI) pemisah.getUI()).getDivider().setBackground(Tema.LATAR);
-        pemisah.setResizeWeight(0.58);
-        tabelDaftar.getColumnModel().getColumn(0).setPreferredWidth(170);
-        tabelDaftar.getColumnModel().getColumn(1).setPreferredWidth(90);
-        akar.add(Ui.header("Transaksi Servis", "Buat servis baru, pantau statusnya, lalu cetak bukti.",
-                Tema.Ikon.SERVIS), BorderLayout.NORTH);
-        akar.add(pemisah, BorderLayout.CENTER);
+        pemisah.setResizeWeight(0.5);
+        add(pemisah, BorderLayout.CENTER);
 
         cmbPelanggan.addActionListener(e -> {
             Pelanggan p = (Pelanggan) cmbPelanggan.getSelectedItem();
@@ -136,57 +119,43 @@ public class FormServis extends JFrame {
     // ---------- Susunan tampilan ----------
 
     private JPanel buatPanelBaru() {
-        txtPlat.putClientProperty("placeholder", "Contoh: K 1234 AB");
-        txtKeluhan.putClientProperty("placeholder", "Keluhan atau permintaan servis");
-
         JPanel isian = new JPanel(new java.awt.GridBagLayout());
-        isian.setOpaque(false);
-        Ui.sel(isian, 0, 0, "Pelanggan", cmbPelanggan, 1);
-        Ui.sel(isian, 1, 0, "Plat Nomor", txtPlat, 1);
-        Ui.sel(isian, 2, 0, "Keluhan", txtKeluhan, 1);
+        Ui.baris(isian, 0, "Pelanggan", cmbPelanggan);
+        Ui.baris(isian, 1, "Plat Nomor", txtPlat);
+        Ui.baris(isian, 2, "Keluhan", txtKeluhan);
 
-        JButton btnTambah = Ui.tombol("Tambah ke Daftar", Ui.Gaya.UTAMA);
-        JButton btnHapusBaris = Ui.tombol("Hapus Baris", Ui.Gaya.BAHAYA);
-        spnJumlah.setPreferredSize(new java.awt.Dimension(90, spnJumlah.getPreferredSize().height));
+        JPanel tambah = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton btnTambah = new JButton("Tambah ke Daftar");
+        JButton btnHapusBaris = new JButton("Hapus Baris");
+        tambah.add(new JLabel("Item:"));
+        tambah.add(cmbItem);
+        tambah.add(new JLabel("Jumlah:"));
+        tambah.add(spnJumlah);
+        tambah.add(btnTambah);
+        tambah.add(btnHapusBaris);
 
-        JPanel tambah = new JPanel(new BorderLayout(14, 0));
-        tambah.setOpaque(false);
-        tambah.setBorder(BorderFactory.createEmptyBorder(14, 0, 14, 0));
-        tambah.add(Ui.bertumpuk("Item", cmbItem), BorderLayout.CENTER);
-        tambah.add(Ui.sejajarBawah(10, Ui.bertumpuk("Jumlah", spnJumlah), btnTambah, btnHapusBaris),
-                BorderLayout.EAST);
-
-        JLabel judul = Ui.judulBagian("Servis Baru");
-        judul.setBorder(BorderFactory.createEmptyBorder(0, 0, 14, 0));
         JPanel atas = new JPanel(new BorderLayout());
-        atas.setOpaque(false);
-        JPanel kepala = new JPanel(new BorderLayout());
-        kepala.setOpaque(false);
-        kepala.add(judul, BorderLayout.NORTH);
-        kepala.add(isian, BorderLayout.CENTER);
-        atas.add(kepala, BorderLayout.NORTH);
-        atas.add(tambah, BorderLayout.CENTER);
+        atas.add(isian, BorderLayout.NORTH);
+        atas.add(tambah, BorderLayout.SOUTH);
 
         tabelDetail.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JScrollPane gulirDetail = Ui.gulir(tabelDetail);
-        gulirDetail.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
 
-        JButton btnSimpan = Ui.tombol("Simpan Servis", Ui.Gaya.UTAMA);
-        JButton btnBaru = Ui.tombol("Servis Baru", Ui.Gaya.HANTU);
-        JPanel angka = new JPanel(new FlowLayout(FlowLayout.RIGHT, 30, 0));
-        angka.setOpaque(false);
-        angka.add(Ui.statistik("SUBTOTAL", lblSubtotal, false));
-        angka.add(Ui.statistik("DISKON", lblDiskon, false));
-        angka.add(Ui.statistik("TOTAL BAYAR", lblTotal, true));
-        JPanel ringkas = new JPanel(new BorderLayout());
-        ringkas.setOpaque(false);
-        ringkas.setBorder(BorderFactory.createEmptyBorder(14, 0, 0, 0));
-        ringkas.add(angka, BorderLayout.CENTER);
-        ringkas.add(Ui.deretan(FlowLayout.RIGHT, btnBaru, btnSimpan), BorderLayout.EAST);
+        JPanel ringkas = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton btnSimpan = new JButton("Simpan Servis");
+        JButton btnBaru = new JButton("Servis Baru");
+        ringkas.add(new JLabel("Subtotal:"));
+        ringkas.add(lblSubtotal);
+        ringkas.add(new JLabel("  Diskon:"));
+        ringkas.add(lblDiskon);
+        ringkas.add(new JLabel("  Total:"));
+        ringkas.add(lblTotal);
+        ringkas.add(btnBaru);
+        ringkas.add(btnSimpan);
 
-        Ui.Kartu panel = Ui.kartu(new BorderLayout(), 20);
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder("Servis Baru"));
         panel.add(atas, BorderLayout.NORTH);
-        panel.add(gulirDetail, BorderLayout.CENTER);
+        panel.add(new JScrollPane(tabelDetail), BorderLayout.CENTER);
         panel.add(ringkas, BorderLayout.SOUTH);
 
         btnTambah.addActionListener(e -> tambahBaris());
@@ -197,41 +166,34 @@ public class FormServis extends JFrame {
     }
 
     private JPanel buatPanelDaftar() {
-        txtDari.putClientProperty("placeholder", "yyyy-MM-dd");
-        txtSampai.putClientProperty("placeholder", "yyyy-MM-dd");
-        txtDari.setPreferredSize(new java.awt.Dimension(150, txtDari.getPreferredSize().height));
-        txtSampai.setPreferredSize(new java.awt.Dimension(150, txtSampai.getPreferredSize().height));
-        cmbStatus.setPreferredSize(new java.awt.Dimension(140, cmbStatus.getPreferredSize().height));
-
-        JButton btnFilter = Ui.tombol("Tampilkan", Ui.Gaya.SEKUNDER);
-        JLabel judul = Ui.judulBagian("Daftar Servis");
-        judul.setBorder(BorderFactory.createEmptyBorder(0, 0, 12, 0));
-        JPanel filter = new JPanel(new BorderLayout());
-        filter.setOpaque(false);
-        filter.setBorder(BorderFactory.createEmptyBorder(0, 0, 14, 0));
-        filter.add(judul, BorderLayout.NORTH);
-        filter.add(Ui.sejajarBawah(12, Ui.bertumpuk("Status", cmbStatus),
-                Ui.bertumpuk("Dari (yyyy-MM-dd)", txtDari), Ui.bertumpuk("Sampai", txtSampai), btnFilter),
-                BorderLayout.CENTER);
+        JPanel filter = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton btnFilter = new JButton("Tampilkan");
+        filter.add(new JLabel("Status:"));
+        filter.add(cmbStatus);
+        filter.add(new JLabel("Dari (yyyy-MM-dd):"));
+        filter.add(txtDari);
+        filter.add(new JLabel("Sampai:"));
+        filter.add(txtSampai);
+        filter.add(btnFilter);
 
         tabelDaftar.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JScrollPane gulirDaftar = Ui.gulir(tabelDaftar);
-        gulirDaftar.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
 
-        JButton btnSelesai = Ui.tombol("Selesaikan", Ui.Gaya.UTAMA);
-        JButton btnBatal = Ui.tombol("Batalkan", Ui.Gaya.BAHAYA);
-        JButton btnPreview = Ui.tombol("Preview Bukti", Ui.Gaya.SEKUNDER);
-        JButton btnPdf = Ui.tombol("Ekspor PDF", Ui.Gaya.SEKUNDER);
-        JButton btnCetak = Ui.tombol("Cetak", Ui.Gaya.SEKUNDER);
-        JPanel aksi = new JPanel(new BorderLayout());
-        aksi.setOpaque(false);
-        aksi.setBorder(BorderFactory.createEmptyBorder(14, 0, 0, 0));
-        aksi.add(Ui.deretan(FlowLayout.LEFT, btnSelesai, btnBatal), BorderLayout.WEST);
-        aksi.add(Ui.deretan(FlowLayout.RIGHT, btnPreview, btnPdf, btnCetak), BorderLayout.EAST);
+        JPanel aksi = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton btnSelesai = new JButton("Selesaikan");
+        JButton btnBatal = new JButton("Batalkan");
+        JButton btnPreview = new JButton("Preview Bukti");
+        JButton btnPdf = new JButton("Ekspor PDF");
+        JButton btnCetak = new JButton("Cetak");
+        aksi.add(btnSelesai);
+        aksi.add(btnBatal);
+        aksi.add(btnPreview);
+        aksi.add(btnPdf);
+        aksi.add(btnCetak);
 
-        Ui.Kartu panel = Ui.kartu(new BorderLayout(), 20);
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createTitledBorder("Daftar Servis"));
         panel.add(filter, BorderLayout.NORTH);
-        panel.add(gulirDaftar, BorderLayout.CENTER);
+        panel.add(new JScrollPane(tabelDaftar), BorderLayout.CENTER);
         panel.add(aksi, BorderLayout.SOUTH);
 
         btnFilter.addActionListener(e -> muatDaftar());

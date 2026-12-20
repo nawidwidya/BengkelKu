@@ -16,13 +16,6 @@ Java 17+, Maven, MySQL 8 (JDBC tanpa ORM), GUI Java Swing, laporan JasperReports
 
 Contoh polymorphism di konsol (tanpa database): `mvn compile exec:java -Dexec.args="--demo"`.
 
-## Tampilan (tema modern)
-
-Tampilan memakai **Swing murni** tanpa dependensi tambahan: `view/Tema.java` memasang palet warna, font, tombol datar membulat,
-kolom isian dengan bingkai fokus, combo box, spinner, scrollbar tipis, dan ikon dialog; `view/Ui.java` berisi komponen bantu
-(kartu, header halaman, tabel dengan lencana status, penyusun form). Logika (model, DAO, service) tidak diubah.
-Tangkapan layar ada di `docs/tampilan/`.
-
 ## Studi kasus dan aturan bisnis
 
 | Class | Aturan (diimplementasikan lewat overriding) |
@@ -45,8 +38,7 @@ bengkel
 │                                    Petugas, Servis, DetailServis, factory   (* = abstract)
 ├── dao/                      F5, D3  Dao<T>, PelangganDao, ItemServisDao, PetugasDao, ServisDao, LaporanDao
 ├── service/                  D4  ServisService (transaksi commit/rollback), LaporanService, BisnisException
-├── view/                     D2  LoginForm, MenuUtama, FormPelanggan, FormItemServis, FormServis, FormLaporan,
-│                                    Tema (look and feel modern), Ui (komponen bantu tampilan)
+├── view/                     D2  LoginForm, MenuUtama, FormPelanggan, FormItemServis, FormServis, FormLaporan
 └── util/                     Koneksi (db.properties), Format, Hash, LaporanUtil
 resources/ db.properties, laporan/BuktiServis.jrxml (L1), laporan/RekapServis.jrxml (L2)
 database/bengkel_motor.sql    DDL 5 tabel + data contoh

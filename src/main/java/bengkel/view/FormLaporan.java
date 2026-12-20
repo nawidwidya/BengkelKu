@@ -13,6 +13,7 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
@@ -34,55 +35,41 @@ public class FormLaporan extends JFrame {
     private final DefaultTableModel model =
             Ui.modelTabel("Pelanggan", "Jenis", "Jumlah Servis", "Jumlah Item", "Total Biaya");
     private final JTable tabel = new JTable(model);
-    private final JLabel lblTotal = new JLabel("Rp0");
+    private final JLabel lblTotal = new JLabel("Total: Rp0");
 
     public FormLaporan() {
-        setTitle("Laporan Rekap Servis - BengkelKu");
+        setTitle("Laporan Rekap Servis per Periode");
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        Ui.ukuran(this, 980, 680);
-        setMinimumSize(new java.awt.Dimension(760, 520));
+        setSize(760, 480);
         setLocationRelativeTo(null);
-        JPanel akar = Ui.akar(this);
 
         txtAwal.setText(LocalDate.now().withDayOfMonth(1).toString());
         txtAkhir.setText(LocalDate.now().toString());
-        txtAwal.putClientProperty("placeholder", "yyyy-MM-dd");
-        txtAkhir.putClientProperty("placeholder", "yyyy-MM-dd");
-        txtAwal.setPreferredSize(new java.awt.Dimension(170, txtAwal.getPreferredSize().height));
-        txtAkhir.setPreferredSize(new java.awt.Dimension(170, txtAkhir.getPreferredSize().height));
 
-        JButton btnTampil = Ui.tombol("Tampilkan", Ui.Gaya.UTAMA);
-        JButton btnPreview = Ui.tombol("Preview", Ui.Gaya.SEKUNDER);
-        JButton btnPdf = Ui.tombol("Ekspor PDF", Ui.Gaya.SEKUNDER);
-        JButton btnCetak = Ui.tombol("Cetak", Ui.Gaya.SEKUNDER);
+        JPanel filter = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton btnTampil = new JButton("Tampilkan");
+        JButton btnPreview = new JButton("Preview");
+        JButton btnPdf = new JButton("Ekspor PDF");
+        JButton btnCetak = new JButton("Cetak");
+        filter.add(new JLabel("Tanggal awal (yyyy-MM-dd):"));
+        filter.add(txtAwal);
+        filter.add(new JLabel("Tanggal akhir:"));
+        filter.add(txtAkhir);
+        filter.add(btnTampil);
 
-        Ui.Kartu filter = Ui.kartu(new BorderLayout(), 16);
-        filter.add(Ui.sejajarBawah(14, Ui.bertumpuk("Tanggal awal (yyyy-MM-dd)", txtAwal),
-                Ui.bertumpuk("Tanggal akhir", txtAkhir), btnTampil), BorderLayout.CENTER);
+        JPanel aksi = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        aksi.add(btnPreview);
+        aksi.add(btnPdf);
+        aksi.add(btnCetak);
+        aksi.add(lblTotal);
 
-        JLabel judulTabel = Ui.judulBagian("Rekap Servis Selesai per Pelanggan");
-        judulTabel.setBorder(BorderFactory.createEmptyBorder(18, 20, 14, 20));
+        JPanel isi = new JPanel(new BorderLayout());
+        isi.setBorder(BorderFactory.createTitledBorder("Rekap Servis Selesai per Pelanggan"));
+        isi.add(new JScrollPane(tabel), BorderLayout.CENTER);
+        isi.add(aksi, BorderLayout.SOUTH);
 
-        lblTotal.setText("Rp0");
-        JPanel bawah = new JPanel(new BorderLayout());
-        bawah.setOpaque(false);
-        bawah.setBorder(BorderFactory.createEmptyBorder(14, 20, 16, 20));
-        bawah.add(Ui.deretan(FlowLayout.LEFT, btnPreview, btnPdf, btnCetak), BorderLayout.WEST);
-        bawah.add(Ui.statistik("TOTAL PENDAPATAN", lblTotal, true), BorderLayout.EAST);
-
-        Ui.Kartu isi = Ui.kartu(new BorderLayout(), 0);
-        isi.add(judulTabel, BorderLayout.NORTH);
-        isi.add(Ui.gulir(tabel), BorderLayout.CENTER);
-        isi.add(bawah, BorderLayout.SOUTH);
-
-        JPanel tengah = new JPanel(new BorderLayout(0, 16));
-        tengah.setOpaque(false);
-        tengah.add(filter, BorderLayout.NORTH);
-        tengah.add(isi, BorderLayout.CENTER);
-
-        akar.add(Ui.header("Laporan Rekap Servis", "Ringkasan servis selesai per pelanggan pada periode tertentu.",
-                Tema.Ikon.LAPORAN), BorderLayout.NORTH);
-        akar.add(tengah, BorderLayout.CENTER);
+        add(filter, BorderLayout.NORTH);
+        add(isi, BorderLayout.CENTER);
 
         btnTampil.addActionListener(e -> tampilkan());
         btnPreview.addActionListener(e -> jalankan(0));
@@ -112,7 +99,7 @@ public class FormLaporan extends JFrame {
                     Format.rupiah(b.totalBiaya.longValue())});
                 total = total.add(b.totalBiaya);
             }
-            lblTotal.setText(Format.rupiah(total.longValue()));
+            lblTotal.setText("   Total: " + Format.rupiah(total.longValue()));
         } catch (IllegalArgumentException e) {
             Ui.peringatan(this, e.getMessage());
         } catch (SQLException e) {

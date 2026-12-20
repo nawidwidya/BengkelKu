@@ -1,6 +1,7 @@
 package bengkel;
 
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 import bengkel.model.DetailServis;
 import bengkel.model.Jasa;
@@ -10,7 +11,6 @@ import bengkel.model.Servis;
 import bengkel.model.Sparepart;
 import bengkel.util.Format;
 import bengkel.view.LoginForm;
-import bengkel.view.Tema;
 
 /**
  * Titik masuk aplikasi.
@@ -23,8 +23,11 @@ public class Main {
             demoPolimorfisme();
             return;
         }
-        // Tema modern (warna, tombol, tabel, dialog) dipasang sekali untuk seluruh aplikasi.
-        Tema.pasang();
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            // Tampilan bawaan Swing tetap dipakai bila look and feel sistem tidak tersedia.
+        }
         SwingUtilities.invokeLater(() -> new LoginForm().setVisible(true));
     }
 
