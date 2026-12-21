@@ -9,6 +9,7 @@ import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -44,47 +45,70 @@ public class FormPelanggan extends JFrame {
     private int idTerpilih = 0;
 
     public FormPelanggan() {
-        setTitle("Data Pelanggan");
+        setTitle("Data Pelanggan - BengkelKu");
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setSize(760, 520);
+        Ui.ukuran(this, 980, 720);
+        setMinimumSize(new java.awt.Dimension(760, 560));
         setLocationRelativeTo(null);
+        JPanel akar = Ui.akar(this);
+
+        txtCari.putClientProperty("placeholder", "Cari nama, no HP, atau no member...");
+        txtNama.putClientProperty("placeholder", "Nama lengkap pelanggan");
+        txtNoHp.putClientProperty("placeholder", "Contoh: 081234567890");
+        txtNoMember.putClientProperty("placeholder", "Contoh: MBR-001");
 
         JPanel form = new JPanel(new java.awt.GridBagLayout());
-        form.setBorder(BorderFactory.createTitledBorder("Form Pelanggan"));
-        Ui.baris(form, 0, "Nama", txtNama);
-        Ui.baris(form, 1, "No HP", txtNoHp);
-        Ui.baris(form, 2, "Jenis", cmbJenis);
-        Ui.baris(form, 3, "No Member", txtNoMember);
+        form.setOpaque(false);
+        Ui.sel(form, 0, 0, "Nama", txtNama, 1);
+        Ui.sel(form, 1, 0, "No HP", txtNoHp, 1);
+        Ui.sel(form, 0, 1, "Jenis", cmbJenis, 1);
+        Ui.sel(form, 1, 1, "No Member", txtNoMember, 1);
 
-        JPanel tombol = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton btnSimpan = new JButton("Simpan");
-        JButton btnUbah = new JButton("Ubah");
-        JButton btnHapus = new JButton("Hapus");
-        JButton btnBersih = new JButton("Bersihkan");
-        tombol.add(btnSimpan);
-        tombol.add(btnUbah);
-        tombol.add(btnHapus);
-        tombol.add(btnBersih);
+        JButton btnSimpan = Ui.tombol("Simpan", Ui.Gaya.UTAMA);
+        JButton btnUbah = Ui.tombol("Ubah", Ui.Gaya.SEKUNDER);
+        JButton btnHapus = Ui.tombol("Hapus", Ui.Gaya.BAHAYA);
+        JButton btnBersih = Ui.tombol("Bersihkan", Ui.Gaya.HANTU);
 
-        JPanel atas = new JPanel(new BorderLayout());
-        atas.add(form, BorderLayout.CENTER);
-        atas.add(tombol, BorderLayout.SOUTH);
+        JPanel tombol = Ui.deretan(FlowLayout.LEFT, btnSimpan, btnUbah, btnHapus, btnBersih);
+        tombol.setBorder(BorderFactory.createEmptyBorder(18, 0, 0, 0));
 
-        JPanel cari = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton btnCari = new JButton("Cari");
-        cari.add(new javax.swing.JLabel("Cari (nama/HP/no member):"));
-        cari.add(txtCari);
-        cari.add(new javax.swing.JLabel("Jenis:"));
-        cari.add(cmbFilter);
-        cari.add(btnCari);
+        Ui.Kartu atas = Ui.kartu(new BorderLayout(), 20);
+        JPanel isiAtas = new JPanel(new BorderLayout());
+        isiAtas.setOpaque(false);
+        JLabel judulForm = Ui.judulBagian("Form Pelanggan");
+        judulForm.setBorder(BorderFactory.createEmptyBorder(0, 0, 14, 0));
+        isiAtas.add(judulForm, BorderLayout.NORTH);
+        isiAtas.add(form, BorderLayout.CENTER);
+        isiAtas.add(tombol, BorderLayout.SOUTH);
+        atas.add(isiAtas, BorderLayout.CENTER);
+
+        JButton btnCari = Ui.tombol("Cari", Ui.Gaya.SEKUNDER);
+        JPanel cari = new JPanel(new java.awt.GridBagLayout());
+        cari.setOpaque(false);
+        cari.setBorder(BorderFactory.createEmptyBorder(16, 16, 14, 16));
+        java.awt.GridBagConstraints gc = new java.awt.GridBagConstraints();
+        gc.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gc.weightx = 1;
+        cari.add(txtCari, gc);
+        gc = new java.awt.GridBagConstraints();
+        gc.insets = new java.awt.Insets(0, 10, 0, 0);
+        cmbFilter.setPreferredSize(new java.awt.Dimension(150, cmbFilter.getPreferredSize().height));
+        cari.add(cmbFilter, gc);
+        cari.add(btnCari, gc);
 
         tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JPanel tengah = new JPanel(new BorderLayout());
+        Ui.Kartu tengah = Ui.kartu(new BorderLayout(), 0);
         tengah.add(cari, BorderLayout.NORTH);
-        tengah.add(new JScrollPane(tabel), BorderLayout.CENTER);
+        tengah.add(Ui.gulir(tabel), BorderLayout.CENTER);
 
-        add(atas, BorderLayout.NORTH);
-        add(tengah, BorderLayout.CENTER);
+        JPanel isi = new JPanel(new BorderLayout(0, 16));
+        isi.setOpaque(false);
+        isi.add(atas, BorderLayout.NORTH);
+        isi.add(tengah, BorderLayout.CENTER);
+
+        akar.add(Ui.header("Data Pelanggan", "Kelola pelanggan reguler dan member bengkel.", Tema.Ikon.PELANGGAN),
+                BorderLayout.NORTH);
+        akar.add(isi, BorderLayout.CENTER);
 
         cmbJenis.addActionListener(e -> aturNoMember());
         tabel.getSelectionModel().addListSelectionListener(e -> {
